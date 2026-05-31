@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurante - Buscador</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: #1a0a00;
+            background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            background-color: #fff8f0;
+            border: 2px solid #8b4513;
+            border-radius: 12px;
+            padding: 40px;
+            width: 480px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .logo { font-size: 36px; }
+
+        h1 { color: #5c1a00; font-size: 20px; margin-top: 6px; }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 24px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #c47a3a;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            font-size: 14px;
+            border: none;
+            background-color: #fff8f0;
+            color: #8b4513;
+        }
+
+        .tab.activo {
+            background-color: #8b4513;
+            color: white;
+        }
+
+        .seccion { display: none; }
+        .seccion.activa { display: block; }
+
+        label {
+            display: block;
+            color: #5c1a00;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #c47a3a;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 14px;
+            background-color: #fffaf5;
+            color: #333;
+            font-family: 'Georgia', serif;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #8b4513;
+        }
+
+        .btn-buscar {
+            width: 100%;
+            padding: 11px;
+            background-color: #8b4513;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            margin-bottom: 10px;
+        }
+
+        .btn-buscar:hover { background-color: #6b2f0a; }
+
+        /* Resultado único */
+        .resultado-unico {
+            margin-top: 20px;
+            background-color: #fdf0e0;
+            border: 1px solid #c47a3a;
+            border-radius: 8px;
+            padding: 18px;
+            display: none;
+        }
+
+        .resultado-unico h3 {
+            color: #5c1a00;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .detalle-fila {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            padding: 4px 0;
+            border-bottom: 1px solid #e8d5b7;
+            color: #444;
+        }
+
+        .detalle-fila span:first-child { color: #8b4513; font-weight: bold; }
+
+        /* Resultado lista */
+        .resultado-lista {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .producto-item {
+            background-color: #fdf0e0;
+            border: 1px solid #c47a3a;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+
+        .producto-nombre {
+            color: #5c1a00;
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .producto-detalle {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .mensaje-error {
+            color: #c0392b;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+            text-align: center;
+        }
+
+        .btn-regresar {
+            width: 100%;
+            padding: 11px;
+            background-color: #fff8f0;
+            color: #8b4513;
+            border: 2px solid #8b4513;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            margin-top: 20px;
+        }
+
+        .btn-regresar:hover { background-color: #f5e6d3; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <div class="logo">🔍</div>
+            <h1>Buscador de Productos</h1>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab activo" onclick="cambiarTab('codigo')">📦 Por Código</button>
+            <button class="tab" onclick="cambiarTab('categoria')">🗂️ Por Categoría</button>
+        </div>
+
+        <!-- SECCIÓN: BUSCAR POR CÓDIGO -->
+        <div class="seccion activa" id="seccion-codigo">
+            <label>Código del producto</label>
+            <input type="text" id="input-codigo" placeholder="Ej: P001, P016...">
+            <button class="btn-buscar" onclick="buscarPorCodigo()">🔍 Buscar</button>
+
+            <div class="resultado-unico" id="resultado-codigo">
+                <h3 id="nombre-producto"></h3>
+                <div class="detalle-fila"><span>Código</span><span id="codigo-producto"></span></div>
+                <div class="detalle-fila"><span>Categoría</span><span id="categoria-producto"></span></div>
+                <div class="detalle-fila"><span>Precio</span><span id="precio-producto"></span></div>
+                <div class="detalle-fila"><span>Stock</span><span id="stock-producto"></span></div>
+            </div>
+            <p class="mensaje-error" id="error-codigo">❌ No se encontró el producto</p>
+        </div>
+
+        <!-- SECCIÓN: BUSCAR POR CATEGORÍA -->
+        <div class="seccion" id="seccion-categoria">
+            <label>Selecciona una categoría</label>
+            <select id="select-categoria">
+                <option value="">-- Elige una categoría --</option>
+            </select>
+            <button class="btn-buscar" onclick="buscarPorCategoria()">🔍 Buscar</button>
+
+            <div class="resultado-lista" id="resultado-categoria"></div>
+            <p class="mensaje-error" id="error-categoria">❌ No hay productos en esta categoría</p>
+        </div>
+
+        <button class="btn-regresar" onclick="regresar()">← Regresar al Menú Principal</button>
+    </div>
+
+    <script>
+        // Cargar categorías al abrir la página
+        async function cargarCategorias() {
+            const respuesta = await fetch('http://127.0.0.1:5000/categorias');
+            const categorias = await respuesta.json();
+            const select = document.getElementById('select-categoria');
+            categorias.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.nombre;
+                option.textContent = cat.nombre;
+                select.appendChild(option);
+            });
+        }
+
+        // Cambiar entre tabs
+        function cambiarTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('activo'));
+            document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
+
+            if (tab === 'codigo') {
+                document.querySelectorAll('.tab')[0].classList.add('activo');
+                document.getElementById('seccion-codigo').classList.add('activa');
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('activo');
+                document.getElementById('seccion-categoria').classList.add('activa');
+            }
+        }
+
+        // Buscar por código
+        async function buscarPorCodigo() {
+            const codigo = document.getElementById('input-codigo').value.trim().toUpperCase();
+            document.getElementById('resultado-codigo').style.display = 'none';
+            document.getElementById('error-codigo').style.display = 'none';
+
+            if (!codigo) return;
+
+            const respuesta = await fetch(`http://127.0.0.1:5000/producto/${codigo}`);
+
+            if (respuesta.ok) {
+                const p = await respuesta.json();
+                document.getElementById('nombre-producto').textContent = p.nombre;
+                document.getElementById('codigo-producto').textContent = p.codigo;
+                document.getElementById('categoria-producto').textContent = p.categoria;
+                document.getElementById('precio-producto').textContent = `S/ ${parseFloat(p.precio).toFixed(2)}`;
+                document.getElementById('stock-producto').textContent = `${p.stock} unidades`;
+                document.getElementById('resultado-codigo').style.display = 'block';
+            } else {
+                document.getElementById('error-codigo').style.display = 'block';
+            }
+        }
+
+        // Buscar por categoría
+        async function buscarPorCategoria() {
+            const categoria = document.getElementById('select-categoria').value;
+            document.getElementById('resultado-categoria').style.display = 'none';
+            document.getElementById('error-categoria').style.display = 'none';
+
+            if (!categoria) return;
+
+            const respuesta = await fetch(`http://127.0.0.1:5000/productos/categoria/${categoria}`);
+
+            if (respuesta.ok) {
+                const productos = await respuesta.json();
+                const contenedor = document.getElementById('resultado-categoria');
+                contenedor.innerHTML = '';
+
+                productos.forEach(p => {
+                    contenedor.innerHTML += `
+                        <div class="producto-item">
+                            <div class="producto-nombre">${p.nombre}</div>
+                            <div class="producto-detalle">
+                                <span>📦 ${p.codigo}</span>
+                                <span>💰 S/ ${parseFloat(p.precio).toFixed(2)}</span>
+                                <span>📊 Stock: ${p.stock}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                contenedor.style.display = 'block';
+            } else {
+                document.getElementById('error-categoria').style.display = 'block';
+            }
+        }
+
+        function regresar() {
+            window.location.href = 'principal.html';
+        }
+
+        cargarCategorias();
+    </script>
+</body>
+</html>
